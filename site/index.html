@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bursa'da Bu Akşam: Sinema ve Tiyatro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" href="simge-192.png">
+<meta name="theme-color" content="#8a1c2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bursa Sahne">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root {
     --zemin: #f6f1ea; --kart: #fffdf9; --yazi: #231c17; --soluk: #6f645b;
@@ -151,6 +158,8 @@ function kart(e) {
 
 document.querySelectorAll(".sekmeler button").forEach(b =>
   b.onclick = () => { durum.tip = b.dataset.tip; durum.tur = "Tümü"; ciz(); window.scrollTo(0, 0); });
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 fetch("veri.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

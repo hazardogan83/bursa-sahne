@@ -1,0 +1,15 @@
+{
+  "name": "Bursa'da ne oynuyor?",
+  "short_name": "Bursa Sahne",
+  "description": "Bursa'daki sinema seansları ve tiyatro oyunları",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#8a1c2b",
+  "icons": [
+    { "src": "simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

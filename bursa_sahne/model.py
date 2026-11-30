@@ -1,0 +1,21 @@
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Seans:
+    tarih: str   # "YYYY-MM-DD"
+    saat: str    # "HH:MM"
+    mekan: str
+
+
+@dataclass
+class Eser:
+    tip: str                 # "sinema" | "tiyatro"
+    ad: str
+    turler: list[str] = field(default_factory=list)
+    sure_dk: int | None = None
+    yas: str = ""
+    konu: str = ""
+    kisiler: str = ""
+    afis: str = ""
+    seanslar: list[Seans] = field(default_factory=list)

@@ -44,3 +44,19 @@ def test_gecmis_seans_atilir():
 
 def test_bugun_istanbul():
     assert bugun() == datetime.now(ZoneInfo("Europe/Istanbul")).date()
+
+
+def test_cocuk_isareti():
+    from bursa_sahne.uret import cocuk_mu
+    assert cocuk_mu(Eser(tip="sinema", ad="Şapkalı Kedi", turler=["Macera", "Animasyon"]))
+    assert cocuk_mu(Eser(tip="sinema", ad="Zor Baba 4", turler=["Aile", "Komedi"]))
+    assert not cocuk_mu(Eser(tip="sinema", ad="Buddy", turler=["Korku"]))
+    assert cocuk_mu(Eser(tip="tiyatro", ad="Brave Stars", turler=["Çocuk Oyunu"], yas="6-12"))
+    assert not cocuk_mu(Eser(tip="tiyatro", ad="Baba", turler=["Dram"], yas="12+"))
+    assert cocuk_mu(Eser(tip="etkinlik", ad="Masal Saati"))
+
+
+def test_topla_cocuk_isaretler():
+    film = _film("Şapkalı Kedi", "X", turler=["Animasyon"])
+    veri = topla({"a": lambda: [film]}, date(2026, 12, 1))
+    assert veri["eserler"][0]["cocuk"] is True

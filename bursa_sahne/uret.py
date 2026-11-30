@@ -32,13 +32,21 @@ def birlestir(eserler: list[Eser]) -> list[Eser]:
             sonuc[k] = Eser(**{**asdict(e), "seanslar": list(e.seanslar)})
             continue
         hedef = sonuc[k]
-        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis"):
+        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis", "cocuk"):
             if not getattr(hedef, alan):
                 setattr(hedef, alan, getattr(e, alan))
         hedef.seanslar += [s for s in e.seanslar if s not in hedef.seanslar]
     for e in sonuc.values():
         e.seanslar.sort(key=lambda s: (s.tarih, s.saat, s.mekan))
     return sorted(sonuc.values(), key=lambda e: anahtar(e.ad))
+
+
+def cocuk_mu(e: Eser) -> bool:
+    if e.tip == "etkinlik":
+        return True  # etkinlik kaynakları yalnız çocuğa uygun olanları döndürür
+    if e.tip == "sinema":
+        return bool({"Animasyon", "Aile"} & set(e.turler))
+    return any("Çocuk" in t for t in e.turler) or bool(re.fullmatch(r"\d+-\d+", e.yas))
 
 
 def topla(kaynaklar: dict, gun: date) -> dict:
@@ -53,6 +61,8 @@ def topla(kaynaklar: dict, gun: date) -> dict:
     for e in tum:
         e.seanslar = [s for s in e.seanslar if s.tarih >= gun_s]
     eserler = [e for e in birlestir(tum) if e.seanslar]
+    for e in eserler:
+        e.cocuk = e.cocuk or cocuk_mu(e)
     return {
         "guncelleme": datetime.now(TZ).isoformat(timespec="minutes"),
         "alinamayan": alinamayan,
@@ -61,12 +71,15 @@ def topla(kaynaklar: dict, gun: date) -> dict:
 
 
 def main():
-    from bursa_sahne.kaynaklar import biletinial, paribu
+    from bursa_sahne.kaynaklar import biletinial, nilufer, osmangazi, paribu
 
     kaynaklar = {
         "Biletinial sinema": biletinial.cek_sinema,
         "Paribu Cineverse": paribu.cek,
         "Biletinial tiyatro": biletinial.cek_tiyatro,
+        "Biletinial etkinlik": biletinial.cek_etkinlik,
+        "Osmangazi Belediyesi": osmangazi.cek,
+        "Nilüfer Belediyesi": nilufer.cek,
     }
     veri = topla(kaynaklar, bugun())
     yol = Path(__file__).resolve().parent.parent / "site" / "veri.json"

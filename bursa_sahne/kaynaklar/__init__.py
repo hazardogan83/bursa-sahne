@@ -1,5 +1,6 @@
+import re
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
@@ -20,6 +21,49 @@ def getir(url: str, xhr: bool = False) -> str:
 def gun_araligi() -> tuple[str, str]:
     bugun = datetime.now(ZoneInfo("Europe/Istanbul")).date()
     return bugun.isoformat(), (bugun + timedelta(days=GUN_SAYISI - 1)).isoformat()
+
+
+AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
+         "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+EN_UZUN_ARALIK = 62  # gün; yıllık "her gün" etkinlikleri listeyi boğmasın
+COCUK_RE = re.compile(r"çocuk|masal|kukla|minik|okul öncesi|ilkokul|anaokul|aile boyu|ailece")
+
+
+def _kucuk(metin: str) -> str:
+    return metin.replace("İ", "i").replace("I", "ı").lower()
+
+
+def tarih_araligi(metin: str) -> list[str]:
+    """'09 - 30 Kasım 2026', '30 Kasım - 2 Aralık 2026', '21.11.2026' → ISO gün listesi."""
+    m = _kucuk(metin)
+    sayisal = [date(int(y), int(a), int(g)) for g, a, y in re.findall(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", m)]
+    if sayisal:
+        bas, bit = sayisal[0], sayisal[-1]
+    else:
+        ay = "|".join(AYLAR)
+        r = re.search(rf"(\d{{1,2}})\s*(?:({ay})\s*)?[-–]\s*(\d{{1,2}})\s+({ay})\s+(\d{{4}})", m)
+        if r:
+            g1, a1, g2, a2, y = r.groups()
+            bit = date(int(y), AYLAR[a2], int(g2))
+            a1 = AYLAR[a1] if a1 else bit.month
+            bas = date(int(y) - (a1 > bit.month), a1, int(g1))
+        else:
+            r = re.search(rf"(\d{{1,2}})\s+({ay})\s+(\d{{4}})", m)
+            if not r:
+                return []
+            bas = bit = date(int(r.group(3)), AYLAR[r.group(2)], int(r.group(1)))
+    gun_sayisi = min((bit - bas).days + 1, EN_UZUN_ARALIK)
+    return [(bas + timedelta(days=i)).isoformat() for i in range(max(gun_sayisi, 1))]
+
+
+def cocuga_uygun(metin: str) -> bool:
+    """Başlık/kategori için: açıklamada geçen "çocuklar ücretsiz" gibi ifadeler yanıltır."""
+    return bool(COCUK_RE.search(_kucuk(metin)))
+
+
+def yas_araligi(metin: str) -> str:
+    r = re.search(r"(\d+)\s*[-–]\s*(\d+)\s*yaş", _kucuk(metin))
+    return f"{r.group(1)}-{r.group(2)}" if r else ""
 
 
 def her_birini_dene(ogeler, islem) -> list:

@@ -4,7 +4,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from bursa_sahne.kaynaklar import getir, gun_araligi, her_birini_dene
+from bursa_sahne.kaynaklar import cocuga_uygun, getir, gun_araligi, her_birini_dene, yas_araligi
 from bursa_sahne.model import Eser, Seans
 
 KOK = "https://biletinial.com"
@@ -109,3 +109,16 @@ def cek_sinema() -> list[Eser]:
 def cek_tiyatro() -> list[Eser]:
     linkler = liste_linkleri(getir(f"{KOK}/tr-tr/tiyatro/bursa"), "tiyatro")
     return her_birini_dene(linkler, lambda link: detay_ayristir(getir(KOK + link), "tiyatro")[0])
+
+
+def _cocuk_etkinligi(link: str) -> Eser | None:
+    e, _ = detay_ayristir(getir(KOK + link), "etkinlik")
+    if not cocuga_uygun(f"{e.ad} {' '.join(e.turler)}"):
+        return None
+    e.yas = e.yas or yas_araligi(e.konu)
+    return e
+
+
+def cek_etkinlik() -> list[Eser]:
+    linkler = liste_linkleri(getir(f"{KOK}/tr-tr/etkinlik/bursa"), "etkinlik")
+    return [e for e in her_birini_dene(linkler, _cocuk_etkinligi) if e]

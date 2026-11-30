@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa son kaydedilen kopya: internet yokken son program görünür.
-const ONBELLEK = "bursa-sahne-v1";
+const ONBELLEK = "bursa-sahne-v2";
 const KABUK = ["./", "index.html", "manifest.webmanifest", "simge-192.png", "simge-512.png", "simge-180.png"];
 
 self.addEventListener("install", e => {

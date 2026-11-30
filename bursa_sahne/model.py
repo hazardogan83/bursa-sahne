@@ -10,7 +10,7 @@ class Seans:
 
 @dataclass
 class Eser:
-    tip: str                 # "sinema" | "tiyatro"
+    tip: str                 # "sinema" | "tiyatro" | "etkinlik"
     ad: str
     turler: list[str] = field(default_factory=list)
     sure_dk: int | None = None
@@ -18,4 +18,5 @@ class Eser:
     konu: str = ""
     kisiler: str = ""
     afis: str = ""
+    cocuk: bool = False
     seanslar: list[Seans] = field(default_factory=list)

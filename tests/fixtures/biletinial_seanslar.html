@@ -1,0 +1,133 @@
+<style>
+    @media only screen and (min-width: 150px) and (max-width: 1280px) {
+        .cinema_detail_cinema_days {
+            font-size: 12px;
+            max-width: 150px !important;
+        }
+
+        .yn_cinema_salon_info div:first-child {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+        }
+    }
+
+    .IMAX_detail_button > img {
+        max-height: 20px;
+    }
+
+    .IMAX_detail_button:hover {
+        background: none !important;
+    }
+</style>
+        <div class="yn_cinema" itemprop="event" itemscope="" itemtype="https://schema.org/MovieTheater">
+            <div class="yn_cinema_info">
+                <div class="yn_cinema_info_title">
+                    <h2 itemprop="location" class="yn_cinema_info_titleh2"><a href="/tr-tr/mekan/ozdilekpark-nilufer-cinetime" title="title"><img src="https://b6s54eznn8xq.merlincdn.net/dist/assets/img/blocation.svg" alt="Adres">Cinetime &#214;zdilekPark Bursa Nil&#252;fer</a></h2>
+                    <span itemprop="name">Zor Baba 4</span>
+                    <meta itemprop="description" content="Serinin d&#246;rd&#252;nc&#252; halkası, kayınpederi Jack&#39;ten &#231;ok&#231;a &#231;eken Greg&#39;in, h&#226;l&#226; k&#252;&#231;&#252;k bir &#231;ocuk olarak g&#246;rd&#252;ğ&#252; oğlunun evlenme teklifi etmeyi d&#252;ş&#252;nd&#252;ğ&#252; sevgilisiyle tanışmasından sonra ailenin s&#252;r&#252;klendiği kaosu anlatıyor.
+
+Zor Baba 4 filmini izlemek i&#231;in hemen sinema biletinizi alın!
+" />
+                    <meta itemprop="address" content="Cinetime &#214;zdilekPark Bursa Nil&#252;fer" />
+                    <meta itemprop="telephone" content="0850 333 99 11" />
+                    <meta itemprop="priceRange" content="TRY" />
+                    <meta itemprop="image" content=https://b6s54eznn8xq.merlincdn.net/Uploads/Films/avatar-suyun-yolu-2022122132739.jpg />
+                </div>
+                <div class="yn_cinema_info_date">
+                    <button>
+                        <img src="https://b6s54eznn8xq.merlincdn.net/Content/site/img/calender.svg" />
+
+                    </button>
+                    <span>01 Aralık 2026</span>
+                </div>
+            </div>
+                    <div class="yn_cinema_salon_info">
+                        <div>
+                            <h2>Salon 1</h2>
+                            <span>T&#252;rk&#231;e Altyazılı</span>
+
+                            
+
+                        </div>
+                        <div>
+
+                                    <button class=" " data-title="18954415" data-timing="morning"
+                                            title=""
+                                            style=""
+                                            >
+
+
+
+
+                                        12:00
+
+
+
+                                    </button>
+                                    <button class=" " data-title="18954416" data-timing="noon"
+                                            title=""
+                                            style=""
+                                            >
+
+
+
+
+                                        14:15
+
+
+
+                                    </button>
+                                    <button class=" " data-title="18954417" data-timing="noon"
+                                            title=""
+                                            style=""
+                                            >
+
+
+
+
+                                        16:30
+
+
+
+                                    </button>
+                                    <button class=" " data-title="18954418" data-timing="evening"
+                                            title=""
+                                            style=""
+                                            >
+
+
+
+
+                                        18:45
+
+
+
+                                    </button>
+                                    <button class=" " data-title="18954419" data-timing="evening"
+                                            title=""
+                                            style=""
+                                            >
+
+
+
+
+                                        21:00
+
+
+
+                                    </button>
+                                                    </div>
+                    </div>
+
+        </div>
+<script>
+
+
+    $('.yn_cinema_salon_info button').on("click", function () {
+        $("#SeanceForm input#seanceId").val($(this).data("title"));
+
+
+        $("#SeanceForm").submit();
+    });
+
+</script>

@@ -1,0 +1,136 @@
+
+
+
+
+<button class="yn_date__left">
+
+    <img src="https://b6s54eznn8xq.merlincdn.net/Content/site/img/left-arrow.svg" />
+</button>
+    <div class="yn_date" id="yn_dateList">
+
+                <a class="" name="date" id="date-0" value="2026-11-30" data-date="2026-11-30" data-dateStr="30 Kasım Pazartesi">
+                    <h3>30 Kasım Pazartesi</h3>
+<span>
+                            Bug&#252;n
+                        </span>
+
+
+                </a>
+                <a class="" name="date" id="date-1" value="2026-12-01" data-date="2026-12-01" data-dateStr="01 Aralık Salı">
+                    <h3>01 Aralık Salı</h3>
+<span>
+                            Yarın
+                        </span>
+
+
+                </a>
+                <a class="" name="date" id="date-2" value="2026-12-02" data-date="2026-12-02" data-dateStr="02 Aralık &#199;arşamba">
+                    <h3>02 Aralık &#199;arşamba</h3>
+
+
+                </a>
+                <a class="" name="date" id="date-3" value="2026-12-03" data-date="2026-12-03" data-dateStr="03 Aralık Perşembe">
+                    <h3>03 Aralık Perşembe</h3>
+
+
+                </a>
+
+
+    </div>
+<button class="yn_date__right">
+
+    <img src="https://b6s54eznn8xq.merlincdn.net/Content/site/img/right-arrow.svg" />
+</button>
+
+<script>
+
+    $(document).ready(function () {
+
+
+        $("#yn_dateList a").on("click", function (e) {
+
+            LoadSeances(manageCityStates(), $(this).data("date"));
+
+            $("#yn_dateList a").removeClass("yn_active");
+            $(this).toggleClass("yn_active");
+
+        });
+
+    });
+
+
+
+        $(document).ready(function () {
+            let dateCount = $(".yn_date a").length;
+            {
+                if (dateCount < 5) {
+                    $(".yn_date__right").css("display", "none");
+                    $(".yn_date__left").css("display", "none");
+                }
+            }
+        });
+
+        $(function () {
+            let currentScrollPage = 0;
+            let dateCount = $(".yn_date a").length;
+
+            $(".yn_date__left").click(function (event) {
+                event.preventDefault();
+                if (currentScrollPage > 0) {
+                    currentScrollPage--;
+                    if (currentScrollPage === 0) {
+                        $(".yn_date__left").css("opacity", ".3");
+                    } else {
+                        $(".yn_date__left").css("opacity", "1");
+                    }
+                    if (currentScrollPage === Math.floor(dateCount / 4)) {
+                        $(".yn_date__right").css("opacity", ".3");
+                    } else {
+                        $(".yn_date__right").css("opacity", "1");
+                    }
+                }
+                $(".yn_date").animate(
+                    {
+                        scrollLeft: "-=253px",
+                    },
+                    "slow"
+                );
+            });
+
+            $(".yn_date__right").click(function (event) {
+                event.preventDefault();
+                if (currentScrollPage < Math.floor(dateCount / 4)) {
+                    currentScrollPage++;
+                    if (currentScrollPage === 0) {
+                        $(".yn_date__left").css("opacity", ".3");
+                    } else {
+                        $(".yn_date__left").css("opacity", "1");
+                    }
+                    if (currentScrollPage === Math.floor(dateCount / 4)) {
+                        $(".yn_date__right").css("opacity", ".3");
+                    } else {
+                        $(".yn_date__right").css("opacity", "1");
+                    }
+                }
+                $(".yn_date").animate(
+                    {
+                        scrollLeft: "+=253px",
+                    },
+                    "slow"
+                );
+            });
+        });
+
+        $(".yn_date").on("scroll", function () {
+            var scrollPos = $(this).scrollLeft();
+            if (scrollPos == 0) {
+                $(".yn_date__left").css("opacity", 0.5);
+            } else {
+                $("button").css("opacity", 1);
+            }
+        });
+    
+
+
+
+</script>

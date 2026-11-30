@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 from bursa_sahne.model import Eser
 
 TZ = ZoneInfo("Europe/Istanbul")
-KAYNAKLAR = {}  # ad -> cek fonksiyonu; kaynak modülleri aşağıda eklenir
 ROMA = {"ii": "2", "iii": "3", "iv": "4", "v": "5"}
 
 
@@ -62,7 +61,14 @@ def topla(kaynaklar: dict, gun: date) -> dict:
 
 
 def main():
-    veri = topla(KAYNAKLAR, bugun())
+    from bursa_sahne.kaynaklar import biletinial, paribu
+
+    kaynaklar = {
+        "Biletinial sinema": biletinial.cek_sinema,
+        "Paribu Cineverse": paribu.cek,
+        "Biletinial tiyatro": biletinial.cek_tiyatro,
+    }
+    veri = topla(kaynaklar, bugun())
     yol = Path(__file__).resolve().parent.parent / "site" / "veri.json"
     yol.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(veri['eserler'])} eser, alınamayan: {veri['alinamayan']}")

@@ -47,7 +47,11 @@
   .kisiler { font-size: 12px; color: var(--soluk); margin: 0 0 8px; }
   .seanslar { grid-column: 1 / -1; border-top: 1px dashed var(--cizgi); padding-top: 8px; }
   .mekan { font-size: 13px; font-weight: 600; margin: 6px 0 4px; }
-  .mekan a { float: right; font-weight: 600; color: var(--vurgu); text-decoration: none; }
+  .seanslar > div + div { border-top: 1px solid var(--cizgi); margin-top: 10px; padding-top: 4px; }
+  .mekan { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mekan a { flex-shrink: 0; font-size: 13px; font-weight: 600; color: #fff; background: var(--vurgu);
+             padding: 5px 12px; border-radius: 999px; text-decoration: none; }
+  .mekan a:active { opacity: .8; }
   .saatler { display: flex; flex-wrap: wrap; gap: 6px; }
   .saatler span { font: 600 14px ui-monospace, "SF Mono", Consolas, monospace; padding: 3px 8px;
                   border-radius: 6px; background: var(--vurgu-acik); color: var(--vurgu); }

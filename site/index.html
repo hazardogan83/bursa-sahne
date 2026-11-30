@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bursa'da Bu Akşam: Sinema ve Tiyatro</title>
+<style>
+  :root {
+    --zemin: #f6f1ea; --kart: #fffdf9; --yazi: #231c17; --soluk: #6f645b;
+    --vurgu: #8a1c2b; --vurgu-acik: #f3e3e3; --cizgi: #e6ddd2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--zemin);
+           padding: 14px 16px 8px; border-bottom: 1px solid var(--cizgi); }
+  h1 { margin: 0 0 10px; font: 700 20px/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+  h1 span { color: var(--vurgu); }
+  .sekmeler { display: flex; gap: 6px; margin-bottom: 10px; }
+  .sekmeler button { flex: 1; padding: 9px; border: 1px solid var(--yazi); background: transparent;
+                     border-radius: 8px; font: 600 15px system-ui, sans-serif; color: var(--yazi); cursor: pointer; }
+  .sekmeler button[aria-pressed="true"] { background: var(--yazi); color: var(--zemin); }
+  .serit { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .serit::-webkit-scrollbar { display: none; }
+  .serit button { flex: none; padding: 6px 12px; border: 1px solid var(--cizgi); background: var(--kart);
+                  border-radius: 999px; font: 14px system-ui, sans-serif; color: var(--yazi); cursor: pointer; white-space: nowrap; }
+  .serit button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  main { padding: 12px 16px 32px; max-width: 760px; margin: 0 auto; }
+  .uyari { background: #fff4d6; border: 1px solid #ecd48a; padding: 8px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+  .bos { text-align: center; color: var(--soluk); padding: 48px 0; }
+  article { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--kart);
+            border: 1px solid var(--cizgi); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  article img { width: 84px; height: 124px; object-fit: cover; border-radius: 6px; background: var(--cizgi); }
+  article .afissiz { width: 84px; height: 124px; border-radius: 6px; background: var(--vurgu-acik); }
+  h2 { margin: 0; font: 700 17px/1.25 Georgia, "Times New Roman", serif; }
+  .meta { color: var(--soluk); font-size: 13px; margin: 2px 0 6px; }
+  .konu { font-size: 14px; margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+          overflow: hidden; cursor: pointer; }
+  .konu.acik { display: block; }
+  .kisiler { font-size: 12px; color: var(--soluk); margin: 0 0 8px; }
+  .seanslar { grid-column: 1 / -1; border-top: 1px dashed var(--cizgi); padding-top: 8px; }
+  .mekan { font-size: 13px; font-weight: 600; margin: 6px 0 4px; }
+  .saatler { display: flex; flex-wrap: wrap; gap: 6px; }
+  .saatler span { font: 600 14px ui-monospace, "SF Mono", Consolas, monospace; padding: 3px 8px;
+                  border-radius: 6px; background: var(--vurgu-acik); color: var(--vurgu); }
+  .saatler span.gecti { background: transparent; color: #b5aaa0; text-decoration: line-through; }
+  footer { text-align: center; color: var(--soluk); font-size: 12px; padding-bottom: 24px; }
+  @media (min-width: 560px) { .seanslar { grid-column: 2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bursa'da <span>ne oynuyor?</span></h1>
+  <div class="sekmeler" role="group" aria-label="Tür">
+    <button data-tip="sinema" aria-pressed="true">Sinema</button>
+    <button data-tip="tiyatro" aria-pressed="false">Tiyatro</button>
+  </div>
+  <div class="serit" id="gunler" role="group" aria-label="Gün"></div>
+  <div class="serit" id="turler" role="group" aria-label="Tür filtresi"></div>
+</header>
+<main id="liste"><p class="bos">Yükleniyor…</p></main>
+<footer id="alt"></footer>
+<script>
+const GUN_AD = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+const AY_AD = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+const durum = { tip: "sinema", gun: null, tur: "Tümü" };
+let veri = null;
+
+// Veri dışarıdan geldiği için hep textContent ile yazılır (innerHTML yok).
+function el(etiket, ozellik = {}, ...cocuklar) {
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik)) k === "class" ? e.className = v : e.setAttribute(k, v);
+  for (const c of cocuklar) if (c != null) e.append(c);
+  return e;
+}
+const isoGun = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const bugun = () => isoGun(new Date());
+
+function gunEtiketi(iso) {
+  const yarin = new Date(); yarin.setDate(yarin.getDate() + 1);
+  if (iso === bugun()) return "Bugün";
+  if (iso === isoGun(yarin)) return "Yarın";
+  const [y, a, g] = iso.split("-").map(Number);
+  const d = new Date(y, a - 1, g);
+  return `${GUN_AD[d.getDay()]} ${g} ${AY_AD[a - 1]}`;
+}
+
+function sureYaz(dk) {
+  if (!dk) return "";
+  const s = Math.floor(dk / 60), d = dk % 60;
+  return s ? `${s} sa${d ? " " + d + " dk" : ""}` : `${d} dk`;
+}
+
+function seridiCiz(kap, degerler, secili, etiket, sec) {
+  kap.replaceChildren(...degerler.map(v => {
+    const b = el("button", { "aria-pressed": String(v === secili) }, etiket(v));
+    b.onclick = () => sec(v);
+    return b;
+  }));
+  kap.hidden = degerler.length < 2;
+}
+
+function ciz() {
+  document.querySelectorAll(".sekmeler button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.tip === durum.tip)));
+
+  const tipEserler = veri.eserler.filter(e => e.tip === durum.tip);
+  const gunler = [...new Set(tipEserler.flatMap(e => e.seanslar.map(s => s.tarih)))].sort();
+  if (!gunler.includes(durum.gun)) durum.gun = gunler.includes(bugun()) ? bugun() : gunler[0] ?? null;
+  seridiCiz(document.getElementById("gunler"), gunler, durum.gun, gunEtiketi, g => { durum.gun = g; ciz(); });
+
+  const gunEserler = tipEserler
+    .map(e => ({ ...e, seanslar: e.seanslar.filter(s => s.tarih === durum.gun) }))
+    .filter(e => e.seanslar.length);
+  const turler = ["Tümü", ...[...new Set(gunEserler.flatMap(e => e.turler))].sort((a, b) => a.localeCompare(b, "tr"))];
+  if (!turler.includes(durum.tur)) durum.tur = "Tümü";
+  seridiCiz(document.getElementById("turler"), turler, durum.tur, t => t, t => { durum.tur = t; ciz(); });
+
+  const gosterilen = gunEserler.filter(e => durum.tur === "Tümü" || e.turler.includes(durum.tur));
+  const liste = document.getElementById("liste");
+  const parcalar = [];
+  if (veri.alinamayan.length)
+    parcalar.push(el("p", { class: "uyari" }, "Bugün alınamadı: " + veri.alinamayan.join(", ")));
+  if (!gosterilen.length) parcalar.push(el("p", { class: "bos" }, "Bu gün için seans yok."));
+  for (const e of gosterilen) parcalar.push(kart(e));
+  liste.replaceChildren(...parcalar);
+}
+
+function kart(e) {
+  const simdi = new Date().toTimeString().slice(0, 5);
+  const buGun = durum.gun === bugun();
+  const mekanlar = {};
+  for (const s of e.seanslar) (mekanlar[s.mekan] ??= []).push(s.saat);
+
+  const afis = e.afis ? el("img", { src: e.afis, alt: "", loading: "lazy" }) : el("div", { class: "afissiz" });
+  afis.onerror = () => afis.replaceWith(el("div", { class: "afissiz" }));
+  const meta = [e.turler.join(", "), sureYaz(e.sure_dk), e.yas].filter(Boolean).join(" · ");
+  const konu = e.konu ? el("p", { class: "konu", title: "Devamı için dokun" }, e.konu) : null;
+  if (konu) konu.onclick = () => konu.classList.toggle("acik");
+
+  const seanslar = el("div", { class: "seanslar" }, ...Object.entries(mekanlar).map(([m, saatler]) =>
+    el("div", {}, el("div", { class: "mekan" }, m),
+      el("div", { class: "saatler" }, ...saatler.map(s =>
+        el("span", buGun && s < simdi ? { class: "gecti" } : {}, s))))));
+
+  return el("article", {}, afis,
+    el("div", {}, el("h2", {}, e.ad), meta ? el("p", { class: "meta" }, meta) : null, konu,
+      e.kisiler ? el("p", { class: "kisiler" }, e.kisiler) : null),
+    seanslar);
+}
+
+document.querySelectorAll(".sekmeler button").forEach(b =>
+  b.onclick = () => { durum.tip = b.dataset.tip; durum.tur = "Tümü"; ciz(); window.scrollTo(0, 0); });
+
+fetch("veri.json", { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(v => {
+    veri = v;
+    const g = new Date(v.guncelleme);
+    document.getElementById("alt").textContent =
+      `Son güncelleme: ${g.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })} · Kaynak: biletinial, Paribu Cineverse`;
+    ciz();
+  })
+  .catch(() => {
+    document.getElementById("liste").replaceChildren(el("p", { class: "bos" }, "Veri yüklenemedi. Biraz sonra tekrar deneyin."));
+  });
+</script>
+</body>
+</html>

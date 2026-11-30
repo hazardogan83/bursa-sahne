@@ -34,6 +34,15 @@
   .serit button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
   main { padding: 12px 16px 32px; max-width: 760px; margin: 0 auto; }
   .uyari { background: #fff4d6; border: 1px solid #ecd48a; padding: 8px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+  #yukle { display: flex; align-items: center; gap: 10px; max-width: 728px; margin: 12px auto 0; padding: 10px 12px;
+           background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; font-size: 14px; }
+  #yukle[hidden] { display: none; }
+  #yukle img { width: 36px; height: 36px; border-radius: 8px; }
+  #yukle p { flex: 1; margin: 0; }
+  #yukle button { border: 0; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  #yukleBtn { background: var(--vurgu); color: #fff; padding: 7px 14px; border-radius: 999px; }
+  #yukleKapat { background: none; color: var(--soluk); font-size: 20px !important; padding: 0 4px; }
+  @media (max-width: 760px) { #yukle { margin: 12px 16px 0; } }
   .bos { text-align: center; color: var(--soluk); padding: 48px 0; }
   article { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--kart);
             border: 1px solid var(--cizgi); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
@@ -71,6 +80,12 @@
   <div class="serit" id="gunler" role="group" aria-label="Gün"></div>
   <div class="serit" id="turler" role="group" aria-label="Tür filtresi"></div>
 </header>
+<div id="yukle" hidden>
+  <img src="simge-192.png" alt="">
+  <p id="yukleMetin">Telefonuna uygulama olarak ekle.</p>
+  <button id="yukleBtn" hidden>Uygulamayı yükle</button>
+  <button id="yukleKapat" aria-label="Kapat">×</button>
+</div>
 <main id="liste"><p class="bos">Yükleniyor…</p></main>
 <footer id="alt"></footer>
 <script>
@@ -176,6 +191,25 @@ document.querySelectorAll(".sekmeler button").forEach(b =>
   b.onclick = () => { durum.tip = b.dataset.tip; durum.tur = "Tümü"; ciz(); window.scrollTo(0, 0); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+// Uygulama olarak yükleme: Android/Chrome'da düğme, iPhone/iPad'de nasıl ekleneceği anlatılır.
+(() => {
+  const kutu = document.getElementById("yukle"), btn = document.getElementById("yukleBtn");
+  const kurulu = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (kurulu || localStorage.getItem("yukleKapali")) return;
+  document.getElementById("yukleKapat").onclick = () => { kutu.hidden = true; localStorage.setItem("yukleKapali", "1"); };
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) {
+    document.getElementById("yukleMetin").textContent =
+      "Uygulama olarak eklemek için: Safari'de alttaki Paylaş simgesine (kare ve yukarı ok) dokun, sonra \"Ana Ekrana Ekle\"yi seç.";
+    kutu.hidden = false;
+    return;
+  }
+  let istem = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); istem = e; btn.hidden = false; kutu.hidden = false; });
+  btn.onclick = async () => { istem.prompt(); await istem.userChoice; istem = null; kutu.hidden = true; };
+  addEventListener("appinstalled", () => { kutu.hidden = true; });
+})();
 
 fetch("veri.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

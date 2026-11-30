@@ -6,6 +6,7 @@ class Seans:
     tarih: str   # "YYYY-MM-DD"
     saat: str    # "HH:MM"
     mekan: str
+    link: str = ""  # bilet/ayrıntı sayfası
 
 
 @dataclass

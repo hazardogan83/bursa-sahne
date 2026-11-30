@@ -3,7 +3,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from bursa_sahne.kaynaklar import GUN_SAYISI, getir
+from bursa_sahne.kaynaklar import GUN_SAYISI, getir, link_ekle
 from bursa_sahne.model import Eser, Seans
 
 KOK = "https://www.paribucineverse.com/sinemalar/"
@@ -61,5 +61,5 @@ def cek() -> list[Eser]:
         ilk = getir(KOK + salon)
         for i, t in enumerate(tarihler(ilk)[:GUN_SAYISI]):
             html = ilk if i == 0 else getir(f"{KOK}{salon}?tarih={t[8:]}-{t[5:7]}-{t[:4]}")
-            eserler += ayristir(html, t)
+            eserler += [link_ekle(e, KOK + salon) for e in ayristir(html, t)]
     return eserler

@@ -4,7 +4,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from bursa_sahne.kaynaklar import cocuga_uygun, getir, gun_araligi, her_birini_dene, yas_araligi
+from bursa_sahne.kaynaklar import cocuga_uygun, getir, gun_araligi, her_birini_dene, link_ekle, yas_araligi
 from bursa_sahne.model import Eser, Seans
 
 KOK = "https://biletinial.com"
@@ -99,7 +99,7 @@ def _film(link: str) -> Eser:
     gunler = tarihler(getir(f"{KOK}/details/GetDateListForCity?eventId={eid}&langId=1&cityId={BURSA}", xhr=True))
     for t in (g for g in gunler if ilk <= g <= son):
         e.seanslar += seanslar_ayristir(getir(f"{KOK}/dynamic/get_seances/{eid}/{BURSA}/{t}/1/tr", xhr=True), t)
-    return e
+    return link_ekle(e, KOK + link)
 
 
 def cek_sinema() -> list[Eser]:
@@ -108,7 +108,7 @@ def cek_sinema() -> list[Eser]:
 
 def cek_tiyatro() -> list[Eser]:
     linkler = liste_linkleri(getir(f"{KOK}/tr-tr/tiyatro/bursa"), "tiyatro")
-    return her_birini_dene(linkler, lambda link: detay_ayristir(getir(KOK + link), "tiyatro")[0])
+    return her_birini_dene(linkler, lambda link: link_ekle(detay_ayristir(getir(KOK + link), "tiyatro")[0], KOK + link))
 
 
 def _cocuk_etkinligi(link: str) -> Eser | None:
@@ -116,7 +116,7 @@ def _cocuk_etkinligi(link: str) -> Eser | None:
     if not cocuga_uygun(f"{e.ad} {' '.join(e.turler)}"):
         return None
     e.yas = e.yas or yas_araligi(e.konu)
-    return e
+    return link_ekle(e, KOK + link)
 
 
 def cek_etkinlik() -> list[Eser]:

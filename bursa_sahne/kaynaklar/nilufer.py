@@ -3,7 +3,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from bursa_sahne.kaynaklar import cocuga_uygun, getir, her_birini_dene, tarih_araligi, yas_araligi
+from bursa_sahne.kaynaklar import cocuga_uygun, getir, her_birini_dene, link_ekle, tarih_araligi, yas_araligi
 from bursa_sahne.model import Eser, Seans
 
 KOK = "https://www.nilufer.bel.tr"
@@ -39,6 +39,11 @@ def ayristir(html: str) -> Eser | None:
     )
 
 
+def _cek(link: str) -> Eser | None:
+    e = ayristir(getir(link))
+    return link_ekle(e, link) if e else None
+
+
 def cek() -> list[Eser]:
     linkler = liste_linkleri(getir(f"{KOK}/etkinlikler"))
-    return [e for e in her_birini_dene(linkler, lambda l: ayristir(getir(l))) if e]
+    return [e for e in her_birini_dene(linkler, _cek) if e]

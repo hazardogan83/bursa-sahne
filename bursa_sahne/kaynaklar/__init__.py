@@ -66,6 +66,12 @@ def yas_araligi(metin: str) -> str:
     return f"{r.group(1)}-{r.group(2)}" if r else ""
 
 
+def link_ekle(e, url: str):
+    for s in e.seanslar:
+        s.link = url
+    return e
+
+
 def her_birini_dene(ogeler, islem) -> list:
     """Tek bir film/oyun bozuksa atla; hepsi bozuksa kaynağı hatalı say."""
     sonuc, hatalar = [], 0

@@ -47,6 +47,7 @@
   .kisiler { font-size: 12px; color: var(--soluk); margin: 0 0 8px; }
   .seanslar { grid-column: 1 / -1; border-top: 1px dashed var(--cizgi); padding-top: 8px; }
   .mekan { font-size: 13px; font-weight: 600; margin: 6px 0 4px; }
+  .mekan a { float: right; font-weight: 600; color: var(--vurgu); text-decoration: none; }
   .saatler { display: flex; flex-wrap: wrap; gap: 6px; }
   .saatler span { font: 600 14px ui-monospace, "SF Mono", Consolas, monospace; padding: 3px 8px;
                   border-radius: 6px; background: var(--vurgu-acik); color: var(--vurgu); }
@@ -141,7 +142,11 @@ function kart(e) {
   const simdi = new Date().toTimeString().slice(0, 5);
   const buGun = durum.gun === bugun();
   const mekanlar = {};
-  for (const s of e.seanslar) (mekanlar[s.mekan] ??= []).push(s.saat);
+  const linkler = {};
+  for (const s of e.seanslar) {
+    (mekanlar[s.mekan] ??= []).push(s.saat);
+    if (/^https:\/\//.test(s.link || "")) linkler[s.mekan] = s.link;  // yalnız https: javascript: linkine karşı
+  }
 
   const afis = e.afis ? el("img", { src: e.afis, alt: "", loading: "lazy" }) : el("div", { class: "afissiz" });
   afis.onerror = () => afis.replaceWith(el("div", { class: "afissiz" }));
@@ -152,7 +157,8 @@ function kart(e) {
   if (konu) konu.onclick = () => konu.classList.toggle("acik");
 
   const seanslar = el("div", { class: "seanslar" }, ...Object.entries(mekanlar).map(([m, saatler]) =>
-    el("div", {}, el("div", { class: "mekan" }, m),
+    el("div", {}, el("div", { class: "mekan" }, m, linkler[m] ? el("a", { href: linkler[m], target: "_blank", rel: "noopener" },
+        /biletinial|paribucineverse/.test(linkler[m]) ? "Bilet al ›" : "Ayrıntı ›") : null),
       el("div", { class: "saatler" }, ...saatler.map(s =>
         el("span", buGun && s && s < simdi ? { class: "gecti" } : {}, s || "Saat belirtilmemiş"))))));
 

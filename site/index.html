@@ -29,13 +29,14 @@
   .sekmeler button[aria-pressed="true"] { background: var(--yazi); color: var(--zemin); }
   .serit { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .serit::-webkit-scrollbar { display: none; }
+  .serit[hidden] { display: none; }
   .serit button { flex: none; padding: 6px 12px; border: 1px solid var(--cizgi); background: var(--kart);
                   border-radius: 999px; font: 14px system-ui, sans-serif; color: var(--yazi); cursor: pointer; white-space: nowrap; }
   .serit button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
-  /* Yakında: tarih şeridinin sağına yapışık, kaydırınca da görünür */
-  .serit button.yakinda { position: sticky; right: 0; margin-left: 6px; border: 1.5px solid var(--vurgu); color: var(--vurgu);
-                          font-weight: 600; box-shadow: -14px 0 10px -2px var(--zemin); }
-  .serit button.yakinda[aria-pressed="true"] { background: var(--vurgu); color: #fff; }
+  .mod { display: flex; padding: 3px; margin-bottom: 10px; background: var(--vurgu-acik); border-radius: 999px; }
+  .mod button { flex: 1; padding: 6px; border: 0; background: transparent; border-radius: 999px; cursor: pointer;
+                font: 600 14px system-ui, sans-serif; color: var(--vurgu); }
+  .mod button[aria-pressed="true"] { background: var(--vurgu); color: #fff; }
   main { padding: 12px 16px 32px; max-width: 760px; margin: 0 auto; }
   .uyari { background: #fff4d6; border: 1px solid #ecd48a; padding: 8px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
   #yukle { display: flex; align-items: center; gap: 10px; max-width: 728px; margin: 12px auto 0; padding: 10px 12px;
@@ -102,6 +103,10 @@
     <button data-tip="tiyatro" aria-pressed="false">Tiyatro</button>
     <button data-tip="cocuk" aria-pressed="false">Çocuk</button>
   </div>
+  <div class="mod" role="group" aria-label="Gösterim">
+    <button data-mod="vizyonda" aria-pressed="true">Vizyonda</button>
+    <button data-mod="yakinda" aria-pressed="false">Yakında</button>
+  </div>
   <div class="serit" id="gunler" role="group" aria-label="Gün"></div>
   <div class="serit" id="turler" role="group" aria-label="Tür filtresi"></div>
 </header>
@@ -117,7 +122,7 @@
 <script>
 const GUN_AD = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 const AY_AD = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const durum = { tip: "sinema", gun: null, tur: "Tümü" };
+const durum = { tip: "sinema", mod: "vizyonda", gun: null, tur: "Tümü" };
 const TIP_AD = { sinema: "Film", tiyatro: "Oyun", etkinlik: "Etkinlik" };
 // Çocuk sekmesinde filtre türe göre değil, içeriğin çeşidine göre (Film/Oyun/Etkinlik).
 const etiketler = e => durum.tip === "cocuk" ? [TIP_AD[e.tip]] : e.turler;
@@ -162,17 +167,16 @@ function ciz() {
     b.setAttribute("aria-pressed", String(b.dataset.tip === durum.tip)));
 
   const tipEserler = veri.eserler.filter(e => durum.tip === "cocuk" ? e.cocuk : e.tip === durum.tip);
+  document.querySelectorAll(".mod button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mod === durum.mod)));
   // Şerit 7 gün gösterir; bu haftada seansı olmayanlar (vizyona girecek filmler, ileri tarihli oyunlar) "Yakında"da.
   const sinir = (() => { const d = new Date(); d.setDate(d.getDate() + 6); return isoGun(d); })();
   const yakindaMi = e => !e.seanslar.some(s => s.tarih <= sinir);
   const gunler = [...new Set(tipEserler.flatMap(e => e.seanslar.map(s => s.tarih)))].filter(g => g <= sinir).sort();
-  if (tipEserler.some(yakindaMi)) gunler.push("yakinda");
   if (!gunler.includes(durum.gun)) durum.gun = gunler.includes(bugun()) ? bugun() : gunler[0] ?? null;
-  seridiCiz(document.getElementById("gunler"), gunler, durum.gun, g => g === "yakinda" ? "Yakında" : gunEtiketi(g),
-    g => { durum.gun = g; ciz(); });
-  document.querySelector('#gunler button:last-child')?.classList.toggle("yakinda", gunler.at(-1) === "yakinda");
+  seridiCiz(document.getElementById("gunler"), gunler, durum.gun, gunEtiketi, g => { durum.gun = g; ciz(); });
+  if (durum.mod === "yakinda") document.getElementById("gunler").hidden = true;
 
-  const gunEserler = durum.gun === "yakinda"
+  const gunEserler = durum.mod === "yakinda"
     ? tipEserler.filter(yakindaMi)
         .map(e => ({ ...e, seanslar: e.seanslar.filter(s => s.tarih === ilkTarih(e)) }))
         .sort((a, b) => ilkTarih(a).localeCompare(ilkTarih(b)))
@@ -188,7 +192,7 @@ function ciz() {
   const parcalar = [];
   if (veri.alinamayan.length)
     parcalar.push(el("p", { class: "uyari" }, "Bugün alınamadı: " + veri.alinamayan.join(", ")));
-  if (!gosterilen.length) parcalar.push(el("p", { class: "bos" }, "Bu gün için seans yok."));
+  if (!gosterilen.length) parcalar.push(el("p", { class: "bos" }, durum.mod === "yakinda" ? "Yakında bir şey görünmüyor." : "Bu gün için seans yok."));
   for (const e of gosterilen) parcalar.push(kart(e));
   liste.replaceChildren(...parcalar);
 }
@@ -222,7 +226,7 @@ function kart(e) {
         /biletinial|paribucineverse/.test(linkler[m]) ? "Bilet al ›" : "Ayrıntı ›") : null),
       el("div", { class: "saatler" }, ...saatler.map(s =>
         el("span", buGun && s && s < simdi ? { class: "gecti" } : {}, s || "Saat belirtilmemiş"))))));
-  if (durum.gun === "yakinda") {
+  if (durum.mod === "yakinda") {
     seanslar.prepend(el("p", { class: "tarih" }, (e.seanslar.length ? "İlk gösterim: " : "Vizyona giriş: ") + gunEtiketi(ilkTarih(e))));
     if (!e.seanslar.length && /^https:\/\//.test(e.link || ""))
       seanslar.append(el("div", { class: "mekan" }, "Ön satış ve ayrıntılar",
@@ -267,6 +271,8 @@ addEventListener("popstate", () => {
 });
 addEventListener("keydown", ev => { if (ev.key === "Escape" && !detay.hidden) history.back(); });
 
+document.querySelectorAll(".mod button").forEach(b =>
+  b.onclick = () => { durum.mod = b.dataset.mod; durum.tur = "Tümü"; ciz(); window.scrollTo(0, 0); });
 document.querySelectorAll(".sekmeler button").forEach(b =>
   b.onclick = () => { durum.tip = b.dataset.tip; durum.tur = "Tümü"; ciz(); window.scrollTo(0, 0); });
 

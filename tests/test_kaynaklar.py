@@ -24,6 +24,7 @@ def test_biletinial_film_ayristir():
     assert e.konu.startswith("Serinin dördüncü halkası") and "bileti" not in e.konu
     assert "John Hamburg" in e.kisiler and "Ben Stiller" in e.kisiler
     assert e.afis.startswith("https://")
+    assert e.fragman == "_MCp6tDijIs"
 
 
 def test_biletinial_tarihler_ve_seanslar():

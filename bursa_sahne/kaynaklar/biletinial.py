@@ -57,6 +57,7 @@ def detay_ayristir(html: str, tip: str) -> tuple[Eser, str]:
     tur = bilgi.get("Film Türü") or bilgi.get("Etkinlik Türü") or ""
     sure = re.search(r"\d+", bilgi.get("Süre", ""))
     baslik = soup.find(id="event-card-v2-title")
+    fragman = re.search(r"youtube\.com/(?:embed/|watch\?v=)([\w-]{11})", html)
     e = Eser(
         tip=tip,
         ad=(ld[0]["name"] if ld else baslik.get_text()).strip(),
@@ -66,6 +67,7 @@ def detay_ayristir(html: str, tip: str) -> tuple[Eser, str]:
         konu=_konu(soup),
         kisiler=_kisiler(soup),
         afis=ld[0].get("image", "") if ld else "",
+        fragman=fragman.group(1) if fragman else "",
     )
     for olay in ld:
         yer = olay.get("location") or {}

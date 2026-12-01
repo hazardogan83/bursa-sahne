@@ -32,7 +32,7 @@ def birlestir(eserler: list[Eser]) -> list[Eser]:
             sonuc[k] = Eser(**{**asdict(e), "seanslar": list(e.seanslar)})
             continue
         hedef = sonuc[k]
-        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis", "cocuk"):
+        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis", "fragman", "cocuk"):
             if not getattr(hedef, alan):
                 setattr(hedef, alan, getattr(e, alan))
         hedef.seanslar += [s for s in e.seanslar if s not in hedef.seanslar]

@@ -19,5 +19,6 @@ class Eser:
     konu: str = ""
     kisiler: str = ""
     afis: str = ""
+    fragman: str = ""        # YouTube video kimliği
     cocuk: bool = False
     seanslar: list[Seans] = field(default_factory=list)

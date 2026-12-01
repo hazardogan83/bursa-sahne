@@ -1,10 +1,11 @@
 """biletinial.com: Bursa sinemaları (Cinetime vb.) ve Bursa'daki tiyatro oyunları."""
 import json
 import re
+from datetime import date, timedelta
 
 from bs4 import BeautifulSoup
 
-from bursa_sahne.kaynaklar import cocuga_uygun, getir, gun_araligi, her_birini_dene, link_ekle, yas_araligi
+from bursa_sahne.kaynaklar import EN_UZUN_ARALIK, cocuga_uygun, getir, gun_araligi, her_birini_dene, link_ekle, yas_araligi
 from bursa_sahne.model import Eser, Seans
 
 KOK = "https://biletinial.com"
@@ -124,3 +125,23 @@ def _cocuk_etkinligi(link: str) -> Eser | None:
 def cek_etkinlik() -> list[Eser]:
     linkler = liste_linkleri(getir(f"{KOK}/tr-tr/etkinlik/bursa"), "etkinlik")
     return [e for e in her_birini_dene(linkler, _cocuk_etkinligi) if e]
+
+
+def yakinda_linkleri(html: str, ilk: str, son: str) -> list[tuple[str, str]]:
+    """Pek Yakında sayfası: (link, vizyon tarihi), yalnız ilk < tarih <= son."""
+    kartlar = re.findall(r'class="coming-card" href="(/tr-tr/sinema/[^"#?]+)".*?<time datetime="(\d{4}-\d\d-\d\d)"',
+                         html, re.S)
+    return list(dict.fromkeys((l, t) for l, t in kartlar if ilk < t <= son))
+
+
+def _yakinda(lt: tuple[str, str]) -> Eser:
+    link, vizyon = lt
+    e, _ = detay_ayristir(getir(KOK + link), "sinema")
+    e.seanslar, e.vizyon, e.link = [], vizyon, KOK + link
+    return e
+
+
+def cek_yakinda() -> list[Eser]:
+    ilk = gun_araligi()[0]
+    son = (date.fromisoformat(ilk) + timedelta(days=EN_UZUN_ARALIK)).isoformat()
+    return her_birini_dene(yakinda_linkleri(getir(f"{KOK}/tr-tr/pek-yakinda"), ilk, son), _yakinda)

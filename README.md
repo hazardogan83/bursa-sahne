@@ -8,6 +8,7 @@ Bursa'daki sinema seanslarını ve tiyatro oyunlarını tek sayfada gösterir. S
 |---|---|
 | biletinial.com, sinema | Cinetime, Cinetech, Avşar, Venüs, Cine My, Cinekaraca vb. Bursa salonları (7 gün) |
 | Paribu Cineverse | Bursa Podyumpark, Bursa Marka (7 gün) |
+| biletinial.com, pek yakında | Önümüzdeki 2 ayda vizyona girecek filmler ("Yakında" şeridi) |
 | biletinial.com, tiyatro | Şehir Tiyatrosu, Devlet Tiyatrosu ve özel tiyatro/stand-up gösterileri |
 | biletinial.com, etkinlik | Yalnız başlığında çocuk/masal/kukla vb. geçenler |
 | Osmangazi Belediyesi | Çocuk etkinlikleri ve atölyeleri |

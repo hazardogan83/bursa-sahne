@@ -20,5 +20,7 @@ class Eser:
     kisiler: str = ""
     afis: str = ""
     fragman: str = ""        # YouTube video kimliği
+    vizyon: str = ""         # "YYYY-MM-DD", henüz gösterimde olmayan filmler
+    link: str = ""           # seansı olmayanlar için bilet/ayrıntı sayfası
     cocuk: bool = False
     seanslar: list[Seans] = field(default_factory=list)

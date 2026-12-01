@@ -32,7 +32,7 @@ def birlestir(eserler: list[Eser]) -> list[Eser]:
             sonuc[k] = Eser(**{**asdict(e), "seanslar": list(e.seanslar)})
             continue
         hedef = sonuc[k]
-        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis", "fragman", "cocuk"):
+        for alan in ("turler", "sure_dk", "yas", "konu", "kisiler", "afis", "fragman", "vizyon", "link", "cocuk"):
             if not getattr(hedef, alan):
                 setattr(hedef, alan, getattr(e, alan))
         hedef.seanslar += [s for s in e.seanslar if s not in hedef.seanslar]
@@ -60,7 +60,7 @@ def topla(kaynaklar: dict, gun: date) -> dict:
     gun_s = gun.isoformat()
     for e in tum:
         e.seanslar = [s for s in e.seanslar if s.tarih >= gun_s]
-    eserler = [e for e in birlestir(tum) if e.seanslar]
+    eserler = [e for e in birlestir(tum) if e.seanslar or e.vizyon >= gun_s]
     for e in eserler:
         e.cocuk = e.cocuk or cocuk_mu(e)
     return {
@@ -76,6 +76,7 @@ def main():
     kaynaklar = {
         "Biletinial sinema": biletinial.cek_sinema,
         "Paribu Cineverse": paribu.cek,
+        "Biletinial yakında": biletinial.cek_yakinda,
         "Biletinial tiyatro": biletinial.cek_tiyatro,
         "Biletinial etkinlik": biletinial.cek_etkinlik,
         "Osmangazi Belediyesi": osmangazi.cek,

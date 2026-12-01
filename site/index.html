@@ -63,6 +63,7 @@
   #detay .video { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
   #detay .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   @media (min-width: 560px) { #detay .ust { grid-template-columns: 180px 1fr; } #detay .ust img { width: 180px; } }
+  .tarih { font-weight: 700; color: var(--vurgu); font-size: 14px; margin: 0 0 2px; }
   .bos { text-align: center; color: var(--soluk); padding: 48px 0; }
   article { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--kart);
             border: 1px solid var(--cizgi); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
@@ -157,13 +158,22 @@ function ciz() {
     b.setAttribute("aria-pressed", String(b.dataset.tip === durum.tip)));
 
   const tipEserler = veri.eserler.filter(e => durum.tip === "cocuk" ? e.cocuk : e.tip === durum.tip);
-  const gunler = [...new Set(tipEserler.flatMap(e => e.seanslar.map(s => s.tarih)))].sort();
+  // Şerit 7 gün gösterir; bu haftada seansı olmayanlar (vizyona girecek filmler, ileri tarihli oyunlar) "Yakında"da.
+  const sinir = (() => { const d = new Date(); d.setDate(d.getDate() + 6); return isoGun(d); })();
+  const yakindaMi = e => !e.seanslar.some(s => s.tarih <= sinir);
+  const gunler = [...new Set(tipEserler.flatMap(e => e.seanslar.map(s => s.tarih)))].filter(g => g <= sinir).sort();
+  if (tipEserler.some(yakindaMi)) gunler.push("yakinda");
   if (!gunler.includes(durum.gun)) durum.gun = gunler.includes(bugun()) ? bugun() : gunler[0] ?? null;
-  seridiCiz(document.getElementById("gunler"), gunler, durum.gun, gunEtiketi, g => { durum.gun = g; ciz(); });
+  seridiCiz(document.getElementById("gunler"), gunler, durum.gun, g => g === "yakinda" ? "Yakında" : gunEtiketi(g),
+    g => { durum.gun = g; ciz(); });
 
-  const gunEserler = tipEserler
-    .map(e => ({ ...e, seanslar: e.seanslar.filter(s => s.tarih === durum.gun) }))
-    .filter(e => e.seanslar.length);
+  const gunEserler = durum.gun === "yakinda"
+    ? tipEserler.filter(yakindaMi)
+        .map(e => ({ ...e, seanslar: e.seanslar.filter(s => s.tarih === ilkTarih(e)) }))
+        .sort((a, b) => ilkTarih(a).localeCompare(ilkTarih(b)))
+    : tipEserler
+        .map(e => ({ ...e, seanslar: e.seanslar.filter(s => s.tarih === durum.gun) }))
+        .filter(e => e.seanslar.length);
   const turler = ["Tümü", ...[...new Set(gunEserler.flatMap(etiketler))].sort((a, b) => a.localeCompare(b, "tr"))];
   if (!turler.includes(durum.tur)) durum.tur = "Tümü";
   seridiCiz(document.getElementById("turler"), turler, durum.tur, t => t, t => { durum.tur = t; ciz(); });
@@ -177,6 +187,8 @@ function ciz() {
   for (const e of gosterilen) parcalar.push(kart(e));
   liste.replaceChildren(...parcalar);
 }
+
+const ilkTarih = e => e.seanslar[0]?.tarih || e.vizyon;
 
 function kart(e) {
   const simdi = new Date().toTimeString().slice(0, 5);
@@ -205,6 +217,12 @@ function kart(e) {
         /biletinial|paribucineverse/.test(linkler[m]) ? "Bilet al ›" : "Ayrıntı ›") : null),
       el("div", { class: "saatler" }, ...saatler.map(s =>
         el("span", buGun && s && s < simdi ? { class: "gecti" } : {}, s || "Saat belirtilmemiş"))))));
+  if (durum.gun === "yakinda") {
+    seanslar.prepend(el("p", { class: "tarih" }, (e.seanslar.length ? "İlk gösterim: " : "Vizyona giriş: ") + gunEtiketi(ilkTarih(e))));
+    if (!e.seanslar.length && /^https:\/\//.test(e.link || ""))
+      seanslar.append(el("div", { class: "mekan" }, "Ön satış ve ayrıntılar",
+        el("a", { href: e.link, target: "_blank", rel: "noopener" }, "Bilet al ›")));
+  }
 
   return el("article", {}, afis,
     el("div", {}, baslik, meta ? el("p", { class: "meta" }, meta) : null, konu,

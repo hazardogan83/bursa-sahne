@@ -60,3 +60,10 @@ def test_topla_cocuk_isaretler():
     film = _film("Şapkalı Kedi", "X", turler=["Animasyon"])
     veri = topla({"a": lambda: [film]}, date(2026, 12, 1))
     assert veri["eserler"][0]["cocuk"] is True
+
+
+def test_topla_seanssiz_vizyon_filmini_tutar():
+    yeni = Eser(tip="sinema", ad="Yeni Film", vizyon="2026-12-18")
+    eski = Eser(tip="sinema", ad="Eski Film", vizyon="2026-11-01")
+    veri = topla({"x": lambda: [yeni, eski]}, date(2026, 12, 1))
+    assert [e["ad"] for e in veri["eserler"]] == ["Yeni Film"]

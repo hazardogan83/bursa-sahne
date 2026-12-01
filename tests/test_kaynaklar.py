@@ -56,3 +56,9 @@ def test_paribu_ayristir():
             assert re.fullmatch(r"\d\d:\d\d", s.saat)
             assert s.mekan == "Paribu Cineverse Bursa Podyumpark" and s.tarih == "2026-11-30"
     assert paribu.tarihler(oku("paribu_salon.html"))[0] == "2026-11-30"
+
+
+def test_biletinial_yakinda_linkleri():
+    filmler = biletinial.yakinda_linkleri(oku("biletinial_yakinda.html"), "2026-12-01", "2027-01-31")
+    assert ("/tr-tr/sinema/avengers-doomsday", "2026-12-18") in filmler
+    assert all("2026-12-01" < t <= "2027-01-31" for _, t in filmler) and len(set(filmler)) == len(filmler)

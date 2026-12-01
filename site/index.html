@@ -32,6 +32,10 @@
   .serit button { flex: none; padding: 6px 12px; border: 1px solid var(--cizgi); background: var(--kart);
                   border-radius: 999px; font: 14px system-ui, sans-serif; color: var(--yazi); cursor: pointer; white-space: nowrap; }
   .serit button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  /* Yakında: tarih şeridinin sağına yapışık, kaydırınca da görünür */
+  .serit button.yakinda { position: sticky; right: 0; margin-left: 6px; border: 1.5px solid var(--vurgu); color: var(--vurgu);
+                          font-weight: 600; box-shadow: -14px 0 10px -2px var(--zemin); }
+  .serit button.yakinda[aria-pressed="true"] { background: var(--vurgu); color: #fff; }
   main { padding: 12px 16px 32px; max-width: 760px; margin: 0 auto; }
   .uyari { background: #fff4d6; border: 1px solid #ecd48a; padding: 8px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
   #yukle { display: flex; align-items: center; gap: 10px; max-width: 728px; margin: 12px auto 0; padding: 10px 12px;
@@ -166,6 +170,7 @@ function ciz() {
   if (!gunler.includes(durum.gun)) durum.gun = gunler.includes(bugun()) ? bugun() : gunler[0] ?? null;
   seridiCiz(document.getElementById("gunler"), gunler, durum.gun, g => g === "yakinda" ? "Yakında" : gunEtiketi(g),
     g => { durum.gun = g; ciz(); });
+  document.querySelector('#gunler button:last-child')?.classList.toggle("yakinda", gunler.at(-1) === "yakinda");
 
   const gunEserler = durum.gun === "yakinda"
     ? tipEserler.filter(yakindaMi)

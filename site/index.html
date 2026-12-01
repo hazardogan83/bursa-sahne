@@ -69,6 +69,42 @@
   #detay .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   @media (min-width: 560px) { #detay .ust { grid-template-columns: 180px 1fr; } #detay .ust img { width: 180px; } }
   .tarih { font-weight: 700; color: var(--vurgu); font-size: 14px; margin: 0 0 2px; }
+  .ust-satir { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  #kutuphaneBtn { flex: none; border: 1px solid var(--vurgu); background: var(--kart); color: var(--vurgu); border-radius: 999px;
+                  padding: 5px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  /* Kütüphane */
+  .kdugmeler { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .kd { border: 1px solid var(--cizgi); background: var(--kart); color: var(--yazi); border-radius: 999px; padding: 4px 10px;
+        font: 600 12px system-ui, sans-serif; cursor: pointer; }
+  .kd[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  #detay .kdugmeler { margin-top: 4px; }
+  #detay .kd { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.4); color: #fff; }
+  #detay .kd[aria-pressed="true"] { background: #fff; color: #1b1411; }
+  #kutuphane { position: fixed; inset: 0; z-index: 9; overflow-y: auto; background: var(--zemin); }
+  #kutuphane[hidden] { display: none; }
+  #kutuphane .ic { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
+  .kbas { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .kbas h1 { flex: 1; margin: 0; }
+  .kprofil { display: flex; align-items: center; gap: 8px; }
+  .kfoto { width: 30px; height: 30px; border-radius: 50%; }
+  .kgeri { border: 1px solid var(--cizgi); background: var(--kart); border-radius: 999px; padding: 6px 12px;
+           font: 600 13px system-ui, sans-serif; color: var(--yazi); cursor: pointer; }
+  #kutuphane input[type=search] { width: 100%; padding: 10px 14px; border: 1px solid var(--cizgi); border-radius: 999px;
+                                  font: 15px system-ui, sans-serif; background: var(--kart); margin-bottom: 12px; }
+  #kutuphane .mod button { font-size: 13px; padding: 6px 4px; }
+  .ksatir { grid-template-columns: 64px 1fr; }
+  .ksatir img, .ksatir .afissiz { width: 64px; height: 94px; cursor: pointer; }
+  .atif { color: var(--soluk); font-size: 11px; text-align: center; margin-top: 24px; }
+  #izledimPencere { border: 0; border-radius: 14px; padding: 18px; width: min(340px, 90vw); }
+  #izledimPencere h3 { margin: 0 0 12px; font: 700 17px Georgia, serif; }
+  #izledimPencere label { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  #izledimPencere input { font: 15px system-ui, sans-serif; padding: 4px; }
+  .yildizlar { display: flex; gap: 4px; margin: 14px 0; justify-content: center; }
+  .yildizlar button { background: none; border: 0; font-size: 30px; color: #c9932a; cursor: pointer; padding: 0 2px; }
+  .pd { display: flex; justify-content: flex-end; gap: 8px; }
+  .pd button { border: 1px solid var(--cizgi); background: var(--kart); border-radius: 999px; padding: 7px 14px;
+               font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .pd button.ana { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
   .bos { text-align: center; color: var(--soluk); padding: 48px 0; }
   article { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--kart);
             border: 1px solid var(--cizgi); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
@@ -97,7 +133,8 @@
 </head>
 <body>
 <header>
-  <h1>Bursa'da <span>ne oynuyor?</span></h1>
+  <div class="ust-satir"><h1>Bursa'da <span>ne oynuyor?</span></h1>
+    <button id="kutuphaneBtn" hidden>Giriş yap</button></div>
   <div class="sekmeler" role="group" aria-label="Tür">
     <button data-tip="sinema" aria-pressed="true">Sinema</button>
     <button data-tip="tiyatro" aria-pressed="false">Tiyatro</button>
@@ -233,10 +270,12 @@ function kart(e) {
         el("a", { href: e.link, target: "_blank", rel: "noopener" }, "Bilet al ›")));
   }
 
-  return el("article", {}, afis,
+  const makale = el("article", {}, afis,
     el("div", {}, baslik, meta ? el("p", { class: "meta" }, meta) : null, konu,
       e.kisiler ? el("p", { class: "kisiler" }, e.kisiler) : null),
     seanslar);
+  window.kartEki?.(e, makale.children[1]);  // kütüphane: giriş yapılınca ♥ / ✓ düğmeleri
+  return makale;
 }
 
 // Detay sayfası: geri tuşu (telefonda da) sayfayı kapatsın diye geçmişe bir adım eklenir.
@@ -247,6 +286,7 @@ function detayAc(e, meta) {
   geri.onclick = () => history.back();
   ic.append(geri, el("div", { class: "ust" }, e.afis ? el("img", { src: e.afis, alt: "" }) : el("div", { class: "afissiz" }),
     el("div", {}, el("h2", {}, e.ad), meta ? el("p", { class: "meta" }, meta) : null)));
+  window.detayEki?.(e, ic);
   if (/^[\w-]{11}$/.test(e.fragman)) ic.append(el("h3", {}, "Fragman"), el("div", { class: "video" },
     el("iframe", { src: `https://www.youtube-nocookie.com/embed/${e.fragman}`, title: "Fragman", loading: "lazy",
       allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "" })));
@@ -310,5 +350,6 @@ fetch("veri.json", { cache: "no-cache" })
     document.getElementById("liste").replaceChildren(el("p", { class: "bos" }, "Veri yüklenemedi. Biraz sonra tekrar deneyin."));
   });
 </script>
+<script type="module" src="kutuphane.js"></script>
 </body>
 </html>

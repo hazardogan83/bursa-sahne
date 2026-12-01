@@ -1,7 +1,7 @@
 // TMDB aracısı: api.themoviedb.org Türkiye'den engelli; istekler buradan geçer, anahtar gizli kalır.
 const IZINLI = ["https://hazardogan83.github.io", "http://localhost:8791"];
 const YOL = /^\/3\/(search\/movie|movie\/\d+)$/;
-const PARAM = ["query", "language", "append_to_response", "page", "include_adult", "year"];
+const PARAM = ["query", "language", "append_to_response", "page", "include_adult", "year", "include_video_language"];
 
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
